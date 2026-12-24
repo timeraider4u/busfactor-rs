@@ -1,5 +1,7 @@
 # busfactor-ng
-Modernize https://github.com/SOM-Research/busfactor
+Rust rewrite of https://github.com/SOM-Research/busfactor: measures how
+knowledge is spread over a git repository's developers, per file, directory and
+extension, with a live report in the browser.
 
 ## What busfactor-rs is
 `busfactor-rs` is a Rust rewrite of the old busfactor tool. It measures, per
