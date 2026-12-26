@@ -235,11 +235,11 @@ busfactor-rs replaces the [Bus Factor Analyzer](https://github.com/SOM-Research/
 of SOM Research: a Python 2.7 GUI that reads a repository's history from a
 MySQL database, which [Gitana](https://github.com/valeriocos/Gitana) fills
 from git, and writes the JSON files and an HTML report that busfactor-rs still
-writes. To compare the two, this repository ran the old tool in podman
-(`old-busfactor-podman/`: clone, Gitana import into MySQL, the GUI over X11)
-and used its output as the parity baselines. That setup and its how-to are
-kept on the [`legacy`](https://github.com/timeraider4u/busfactor-rs/tree/legacy) branch and tag, the last state of `main` before
-they were removed.
+writes. To compare the two, this repository ran the old tool in podman (clone,
+Gitana import into MySQL, the GUI over X11) and used its output as the
+parity baselines. That setup and its how-to, without the Rust code, are on
+the [`legacy`](https://github.com/timeraider4u/busfactor-rs/tree/legacy)
+branch and tag.
 
 The old GUI: select the `repo_data.json` that Gitana exported, set the
 primary developer knowledge (`1/D` by default), the secondary developer

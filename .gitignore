@@ -8,7 +8,7 @@
 /clones/*
 !/clones/.touch
 
-# The old podman setup, now only on the legacy branch and tag, and its output
+# The old podman setup of earlier checkouts (now on the legacy branch and tag)
 /old-busfactor-podman/
 # Parity baselines: runs copied from that output and
 # mirrors of their repositories (scripts/baseline-repos.sh)
