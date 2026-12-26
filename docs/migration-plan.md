@@ -4,7 +4,7 @@ Dec 13, 2026 · @Harald Weiner
 
 Rewrite busfactor as a Rust workspace: one pure metric core, a git history reader on gitoxide instead of Gitana + MySQL, and a CLI for Linux Mint 22. v1 writes self-contained HTML reports with exactly the old tool's numbers; v2 adds a local web server that recomputes the metrics whenever its browser UI changes a setting. Nothing gets implemented until every decision below is marked Settled.
 
-Repository: [github.com/timeraider4u/busfactor-ng](https://github.com/timeraider4u/busfactor-ng)
+Repository: [github.com/timeraider4u/busfactor-rs](https://github.com/timeraider4u/busfactor-rs)
 
 ## Decisions to settle first
 
@@ -22,7 +22,7 @@ All decisions are settled. Comment on a row to reopen one.
 | D8 | Output format | old JSON files · new schema · both | The old JSON files and names, by default. A new versioned format is optional for v3. | Settled |
 | D9 | Filters | none · excluded extensions and path globs · bot filter | Not in v1 or v2; optional for v3. | Settled |
 | D10 | References per run | one ref · several refs compared | v1.0 (legacy) reads all branches and tags as Gitana did; parity of the duplicates and `.references.json` needs it. Fixed mode (v1.1) analyzes one ref per run: `HEAD` by default, `--ref <name>` for another. Comparing several refs is optional for v3. | Settled |
-| D11 | Names | busfactor-ng · busfactor-rs | Repo stays busfactor-ng. All crates use the `busfactor-rs-` prefix: `busfactor-rs-core`, `busfactor-rs-git`, `busfactor-rs-cli`. Binary and container image: `busfactor-rs`. Environment variables keep the `BUSFACTOR_*` prefix. | Settled |
+| D11 | Names | busfactor-ng · busfactor-rs | Repo renamed from busfactor-ng to busfactor-rs on 2026-12-27, before publishing to crates.io. All crates use the `busfactor-rs-` prefix: `busfactor-rs-core`, `busfactor-rs-git`, `busfactor-rs-cli`. Binary and container image: `busfactor-rs`. Environment variables keep the `BUSFACTOR_*` prefix. | Settled |
 | D12 | Packaging | plain binary · .deb · container · GitHub Pages | Plain binary for v1. A container image is optional, as the last v2 step. No GitHub Pages. | Settled |
 | D13 | Configuration | `.env` · TOML · command line | A `.env` file (read with dotenvy), `BUSFACTOR_*` environment variables, command-line overrides. Precedence: command line, environment, `.env`, defaults. `--env-file <path>` picks another file. The old `.env.*` files are not supported. | Settled |
 | D14 | Report form | one self-contained file · folder with assets | One self-contained `.html` with data, JS and SVG embedded. It opens from disk; a page opened via `file://` cannot load separate data files. | Settled |
@@ -318,4 +318,4 @@ Each phase ends with something runnable; the old podman setup stays untouched as
 - [SOM-Research/busfactor](https://github.com/SOM-Research/busfactor): `bus_factor_metric.py`, `bus_factor_gui.py`, `tool.py`, `js/initIndex.js`
 - [valeriocos/Gitana](https://github.com/valeriocos/Gitana): `exporters/json/json_exporter.py`, `util/file_util.py`
 - [atlanmod/busfactor\_demo](https://github.com/atlanmod/busfactor_demo): evaluation folders with alias and exclusion files
-- busfactor-ng repository: `old-busfactor-podman/` setup and the baseline runs, copied to the git-ignored `baselines/runs/`
+- busfactor-rs repository, legacy branch and tag: `old-busfactor-podman/` setup and the baseline runs, copied to the git-ignored `baselines/runs/`

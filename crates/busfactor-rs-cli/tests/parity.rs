@@ -11,9 +11,10 @@
 //!
 //! `fixtures/busfactor` is committed and always checked. The baseline runs
 //! live in the git-ignored `baselines/runs/` (copied from the old podman
-//! setup's `old-busfactor-podman/output/`, which a new podman run can
-//! overwrite), mirrors of their repositories in `baselines/repos/` (made by
-//! `scripts/baseline-repos.sh`); each is checked when present. A missing one
+//! setup's `old-busfactor-podman/output/`, kept on the `legacy` branch and
+//! tag, which a new podman run can overwrite), mirrors of their repositories
+//! in `baselines/repos/` (made by `scripts/baseline-repos.sh`); each is
+//! checked when present. A missing one
 //! is skipped and listed in `parity-skipped-<test>.txt` under
 //! `CARGO_TARGET_TMPDIR`, which `scripts/check.sh` reports; with
 //! `BUSFACTOR_REQUIRE_BASELINES=1` it fails the test instead.

@@ -1,4 +1,4 @@
-busfactor-ng
+busfactor-rs
 Copyright (c) 2026 Harald Weiner
 
 busfactor-rs is a Rust rewrite of Bus Factor Analyzer ("busfactor"),

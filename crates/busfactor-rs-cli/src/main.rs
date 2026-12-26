@@ -190,7 +190,7 @@ struct SourceArgs {
     /// Ref to analyze: a remote-tracking branch like origin/main, or a tag
     /// [default: origin/HEAD's target]. In fixed mode any revision, such as
     /// a local branch or a commit [default: HEAD]. When cloning
-    /// origin/<branch>, only that branch is fetched.
+    /// `origin/<branch>`, only that branch is fetched.
     #[arg(long = "ref", value_name = "REF", env = "BUSFACTOR_REF")]
     reference: Option<String>,
     /// Clone only this many commits of each ref (URLs only).
