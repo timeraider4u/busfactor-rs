@@ -1,3 +1,6 @@
+# The project name keeps the volumes of the setup when it lived in old-busfactor-podman/
+name: old-busfactor-podman
+
 services:
   db:
     image: docker.io/library/mysql:5.7
