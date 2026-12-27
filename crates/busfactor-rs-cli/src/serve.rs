@@ -220,10 +220,8 @@ pub fn run(
             );
         }
         info!("Press Ctrl+C to stop.");
-        if open_browser {
-            if let Err(e) = open::that_detached(&url) {
-                warn!("Could not open a browser ({e}); open {url} yourself.");
-            }
+        if open_browser && let Err(e) = open::that_detached(&url) {
+            warn!("Could not open a browser ({e}); open {url} yourself.");
         }
         axum::serve(listener, app)
             .with_graceful_shutdown(stop_signal())
@@ -528,10 +526,10 @@ fn start_analysis(served: &Arc<Served>, body: &[u8]) -> Response {
 /// and whether it was read from a kept clone.
 fn analyze(served: &Served, id: u64, request: &AnalysisRequest) -> Result<(usize, bool, bool)> {
     let key = cache_key(&request.source)?;
-    if !request.again {
-        if let Some(&index) = served.state().cache.get(&key) {
-            return Ok((index, true, false));
-        }
+    if !request.again
+        && let Some(&index) = served.state().cache.get(&key)
+    {
+        return Ok((index, true, false));
     }
     let (raw, kept) = crate::read_all_refs_kept(
         &request.source,

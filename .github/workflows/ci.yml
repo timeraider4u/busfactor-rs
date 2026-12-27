@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  checks:
+    name: Linux checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Tests read this repository's own history.
+          fetch-depth: 0
+
+      # Tests clone this repository over file://, which needs HEAD on a
+      # branch (a pull request checks out a detached merge commit).
+      - name: Set up the repository as git clone leaves it
+        run: |
+          git switch -C ci
+          git remote set-head origin main
+
+      # rust-toolchain.toml names the toolchain, its components and targets.
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      # Firefox comes with the runner image: the last step uses it headless.
+      - name: Run all checks
+        run: scripts/check.sh
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Tests clone this repository over file://, which needs HEAD on a
+      # branch (a pull request checks out a detached merge commit).
+      - name: Set up the repository as git clone leaves it
+        run: |
+          git switch -C ci
+          git remote set-head origin main
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install
+          rustup component add llvm-tools-preview
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Measure test coverage
+        run: cargo llvm-cov --workspace --locked --lcov --output-path lcov.info
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: lcov.info
+          disable_search: true
+          fail_ci_if_error: true

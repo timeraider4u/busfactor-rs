@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Local checks for the busfactor-rs workspace. Run before every commit.
-# Stops at the first failing step.
+# All checks of the busfactor-rs workspace. Run them before every commit;
+# GitHub CI (.github/workflows/ci.yml) runs the same script. Stops at the
+# first failing step. Needs cargo-deny (`cargo install --locked cargo-deny`).
 #
 # The parity tests compare against the git-ignored baselines in
 # baselines/ and skip those that are missing; the skips are
@@ -24,6 +25,14 @@ step "fmt"
 cargo fmt --all --check
 step "clippy"
 cargo clippy --workspace --all-targets --locked
+step "rustdoc"
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked --quiet
+step "cargo-deny (licences, advisories, bans, sources)"
+if ! command -v cargo-deny >/dev/null; then
+  echo "cargo-deny is not installed: run 'cargo install --locked cargo-deny'" >&2
+  exit 1
+fi
+cargo deny --locked check
 step "test"
 skipped_reports="${CARGO_TARGET_DIR:-target}/tmp/parity-skipped-*.txt"
 rm -f $skipped_reports
