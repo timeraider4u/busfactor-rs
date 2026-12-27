@@ -1,4 +1,11 @@
 # busfactor-rs
+
+[![CI](https://github.com/timeraider4u/busfactor-rs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/timeraider4u/busfactor-rs/actions/workflows/ci.yml?query=branch%3Amain)
+[![Coverage](https://codecov.io/gh/timeraider4u/busfactor-rs/branch/main/graph/badge.svg)](https://codecov.io/gh/timeraider4u/busfactor-rs)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange)](https://www.rust-lang.org)
+[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-success)](https://github.com/rust-secure-code/safety-dance)
+
 Rust rewrite of https://github.com/SOM-Research/busfactor: measures how
 knowledge is spread over a git repository's developers, per file, directory and
 extension, with a live report in the browser.
