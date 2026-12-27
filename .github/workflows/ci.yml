@@ -18,11 +18,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Tests read this repository's own history, as a clone has it.
+          # Tests read this repository's own history.
           fetch-depth: 0
 
-      - name: Point origin/HEAD at main, as git clone does
-        run: git remote set-head origin main
+      # Tests clone this repository over file://, which needs HEAD on a
+      # branch (a pull request checks out a detached merge commit).
+      - name: Set up the repository as git clone leaves it
+        run: |
+          git switch -C ci
+          git remote set-head origin main
 
       # rust-toolchain.toml names the toolchain, its components and targets.
       - name: Install Rust
@@ -44,8 +48,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Point origin/HEAD at main, as git clone does
-        run: git remote set-head origin main
+      # Tests clone this repository over file://, which needs HEAD on a
+      # branch (a pull request checks out a detached merge commit).
+      - name: Set up the repository as git clone leaves it
+        run: |
+          git switch -C ci
+          git remote set-head origin main
 
       - name: Install Rust
         run: |
