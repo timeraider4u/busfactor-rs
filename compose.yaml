@@ -1,4 +1,4 @@
-# busfactor-rs serve, for podman-compose (see the README):
+# busfactor-rs serve, for podman-compose (see docs/container.md):
 #
 #   cp .env.example .env     # once; then edit .env
 #   podman-compose up --build

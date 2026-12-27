@@ -5,8 +5,9 @@
 #
 # The runtime stage has the binary and nothing else that it would not need:
 # no shell, no git, no credentials. Repositories and output come in only as
-# mounted folders; URLs are cloned over https by the binary itself. See the
-# README for how to run it, and scripts/container-check.sh for its check.
+# mounted folders; URLs are cloned over https by the binary itself. See
+# docs/container.md for how to run it, and scripts/container-check.sh for
+# its check.
 
 # The toolchain is pinned here; rust-toolchain.toml stays out of the build
 # context (.dockerignore), so rustup does not fetch another one.
@@ -27,9 +28,9 @@ COPY --from=build /busfactor-rs /usr/local/bin/busfactor-rs
 ENV BUSFACTOR_LISTEN=0.0.0.0 \
     BUSFACTOR_PORT=8080 \
     BUSFACTOR_NO_OPEN=true
-# Readable by every user: the README runs the image with --user as the
-# caller, who could not enter /home/nonroot, and gix reads git's attribute
-# and config files below HOME.
+# Readable by every user: docs/container.md runs the image with --user as
+# the caller, who could not enter /home/nonroot, and gix reads git's
+# attribute and config files below HOME.
 ENV HOME=/tmp
 WORKDIR /tmp
 EXPOSE 8080

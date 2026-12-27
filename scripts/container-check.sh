@@ -31,8 +31,8 @@ name=$(basename "$repo") # the project name in the output
 
 step() { printf '\n==> %s\n' "$*"; }
 
-# Runs the container as the calling user, as the README does: it can then
-# read and write the mounted folders, and owns what it writes. Rootless
+# Runs the container as the calling user, as docs/container.md does: it can
+# then read and write the mounted folders, and owns what it writes. Rootless
 # podman also needs keep-id, or it maps that user to another host id.
 as_me=(--user "$(id -u):$(id -g)")
 if "$engine" --version | grep -qi podman; then
@@ -52,7 +52,7 @@ step "analyze in the container writes what the native binary writes"
 for mode in legacy fixed; do
   mkdir "$work/native-$mode" "$work/container-$mode"
   "$bin" --quiet --mode "$mode" analyze -o "$work/native-$mode" .
-  # As the README runs it: the image's own working directory and HOME.
+  # As docs/container.md runs it: the image's own working directory and HOME.
   "$engine" run --rm "${as_me[@]}" -v "$repo:/repo/$name:ro" \
     -v "$work/container-$mode:/out" \
     "$image" --quiet --mode "$mode" analyze -o /out "/repo/$name"
