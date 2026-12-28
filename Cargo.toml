@@ -8,6 +8,9 @@ edition = "2024"
 rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/timeraider4u/busfactor-rs"
+readme = "README.md"
+keywords = ["git", "bus-factor", "truck-factor", "cli"]
+categories = ["command-line-utilities", "development-tools"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

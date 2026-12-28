@@ -41,4 +41,4 @@ About 70% of the new run is the network clone; from the local mirror it takes
 3.7 s (table above). The branch has moved since the old run (commit
 `953362a`, 2026-11-17), so this run reports 562 files instead of 563; on the
 same commit both give the same numbers
-(`crates/busfactor-rs-cli/tests/parity.rs`).
+(`crates/busfactor-rs/tests/parity.rs`).
