@@ -16,6 +16,6 @@ Crates live in `crates/`:
 | --- | --- |
 | `busfactor-rs-core` | the metric core: no I/O, WebAssembly-safe |
 | `busfactor-rs-git` | git history extraction with gitoxide |
-| `busfactor-rs-cli` | the `busfactor-rs` binary, its report and `serve` page |
+| `busfactor-rs` | the `busfactor-rs` binary, its report and `serve` page |
 
 Before committing a change, see [contributing](./contributing.md).

@@ -42,7 +42,7 @@ fi
 step "build the image"
 "$engine" build -q -t "$image" . > /dev/null
 
-cargo build -q -p busfactor-rs-cli --locked
+cargo build -q -p busfactor-rs --locked
 bin="$target/debug/busfactor-rs"
 mkdir -p "$target/tmp"
 work=$(realpath "$(mktemp -d "$target/tmp/container-check.XXXXXX")")

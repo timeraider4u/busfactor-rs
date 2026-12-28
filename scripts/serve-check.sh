@@ -27,7 +27,7 @@ target="${CARGO_TARGET_DIR:-target}"
 firefox="${BUSFACTOR_FIREFOX:-firefox}"
 timeout=120
 
-cargo build -q -p busfactor-rs-cli --locked
+cargo build -q -p busfactor-rs --locked
 bin="$target/debug/busfactor-rs"
 mkdir -p "$target/tmp"
 work=$(mktemp -d "$target/tmp/serve-check.XXXXXX")

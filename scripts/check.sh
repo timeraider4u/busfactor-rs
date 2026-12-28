@@ -52,11 +52,11 @@ if [[ -z "$browser_skipped" ]]; then
   pytest=baselines/repos/pytest.git
   if [[ -d "$pytest" ]]; then
     pytest_url="file://$(realpath "$pytest")"
-    cargo run -q -p busfactor-rs-cli --locked -- --quiet export \
+    cargo run -q -p busfactor-rs --locked -- --quiet export \
       --history "$serve_history" --ref origin/9.2.x --depth 500 "$pytest_url"
     serve_analysis="{\"source\": \"$pytest_url\", \"ref\": \"origin/9.2.x\", \"depth\": 500}"
   else
-    cargo run -q -p busfactor-rs-cli --locked -- --quiet export --history "$serve_history" .
+    cargo run -q -p busfactor-rs --locked -- --quiet export --history "$serve_history" .
     serve_analysis="{\"source\": \"$(realpath .)\"}"
   fi
   scripts/serve-check.sh "$serve_history" "$serve_analysis"

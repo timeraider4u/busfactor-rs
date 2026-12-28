@@ -17,7 +17,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY crates crates
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release --locked -p busfactor-rs-cli \
+    cargo build --release --locked -p busfactor-rs \
     && cp target/release/busfactor-rs /busfactor-rs
 
 # glibc and libgcc only, as the binary needs; runs as user nonroot (65532).

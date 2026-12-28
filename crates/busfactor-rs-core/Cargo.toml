@@ -6,6 +6,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 # Keep this crate free of native-only dependencies: scripts/check.sh builds it for
 # wasm32-unknown-unknown.

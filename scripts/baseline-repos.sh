@@ -4,7 +4,7 @@
 # the analyzed branch at the commit_sha of repo_data.meta.json, without tags
 # outside its history. Cloning a mirror as the old podman setup cloned the
 # original (--single-branch --branch B --depth D) gives the baseline's
-# repository. The parity tests (crates/busfactor-rs-cli/tests/parity.rs) do
+# repository. The parity tests (crates/busfactor-rs/tests/parity.rs) do
 # that when a mirror is present.
 #
 # Usage: scripts/baseline-repos.sh [NAME...]   (default: busfactor pytest)
