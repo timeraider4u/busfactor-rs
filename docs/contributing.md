@@ -43,6 +43,19 @@ output for this repository in both modes, and runs `serve-check.sh` against
 docker, with `BUSFACTOR_CONTAINER=docker`) and Firefox, and is not part of
 `check.sh`: run it when the `Containerfile`, `serve` or the git crate changes.
 
+### What crates.io shows
+Each crate's package holds only its own folder, so:
+
+- `LICENSE` and `NOTICE` are symbolic links in each `crates/*` folder, which
+  Cargo packs as files. The original tool's MIT licence asks for its notice
+  to travel with copies (D16); keep the links when adding a crate.
+- crates.io shows the root `README.md` for every crate and resolves `./docs/…`
+  inside the crate's folder, where it doesn't exist. Start links to the
+  repository's files with `/`, such as `/docs/options.md`, which works on
+  GitHub and crates.io alike.
+
+`cargo package --list -p busfactor-rs` shows what a package holds.
+
 ## Dependency updates
 [Renovate](https://docs.renovatebot.com/) opens pull requests for the Rust
 dependencies, the GitHub Actions and the container base images, on Monday
