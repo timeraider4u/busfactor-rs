@@ -25,15 +25,21 @@ directory, file and extension (red: bus factor 1, orange: 2, green: 3 or
 more).
 
 ## Quick start
+With Docker or podman, no Rust needed:
 ```bash
-cargo install busfactor-rs --locked
-busfactor-rs analyze -o out/ https://github.com/pytest-dev/pytest.git
-xdg-open out/report.html
-busfactor-rs serve path/to/repo             # or explore it live in the browser
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/timeraider4u/busfactor-rs:latest
+# then open http://127.0.0.1:8080/
 ```
 
-`serve` listens on `127.0.0.1` only, but other users of the same machine can
-use it with your git credentials: see [who can use it](/docs/options.md#who-can-use-it).
+With Rust, from crates.io:
+```bash
+cargo install busfactor-rs --locked
+busfactor-rs serve     # opens the page in the browser
+```
+
+Then enter the URL of a git repository in the page. The container sees only
+folders you mount, so for local repositories see [container](/docs/container.md);
+to write reports to files, see [commands and options](/docs/options.md).
 
 ## Documentation
 - [Building](/docs/building.md): toolchain, build, crates
