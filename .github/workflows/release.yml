@@ -106,9 +106,13 @@ jobs:
 
       # Builds the image busfactor-rs and checks it against the native binary,
       # its serve page in headless Firefox included. The image pushed below
-      # is the one checked here.
+      # is the one checked here. container-check.sh of v0.1.0 builds without
+      # -f Containerfile, which only podman finds by itself: the copy lets
+      # docker find it too.
       - name: Build and check the image
-        run: scripts/container-check.sh
+        run: |
+          [[ -e Dockerfile ]] || cp Containerfile Dockerfile
+          scripts/container-check.sh
         env:
           BUSFACTOR_CONTAINER: docker
 

@@ -40,7 +40,7 @@ if "$engine" --version | grep -qi podman; then
 fi
 
 step "build the image"
-"$engine" build -q -t "$image" . > /dev/null
+"$engine" build -q -f Containerfile -t "$image" . > /dev/null
 
 cargo build -q -p busfactor-rs --locked
 bin="$target/debug/busfactor-rs"
