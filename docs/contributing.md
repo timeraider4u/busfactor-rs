@@ -43,6 +43,24 @@ output for this repository in both modes, and runs `serve-check.sh` against
 docker, with `BUSFACTOR_CONTAINER=docker`) and Firefox, and is not part of
 `check.sh`: run it when the `Containerfile`, `serve` or the git crate changes.
 
+## Dependency updates
+[Renovate](https://docs.renovatebot.com/) opens pull requests for the Rust
+dependencies, the GitHub Actions and the container base images, on Monday
+mornings (Vienna time), for releases at least 3 days old. `renovate.json`
+holds its rules:
+
+- Minor and patch updates are merged by GitHub's auto-merge once the
+  required "Linux checks" job passes, so `check.sh` (build with the Rust of
+  `rust-version` included) decides. Non-major Rust updates come as one pull
+  request, and `Cargo.lock` is refreshed in another.
+- Major updates wait for a review. An update that breaks the build fails the
+  required check and stays open until someone fixes or closes it.
+- Container base image updates are never merged automatically: CI doesn't
+  build the image, so run `./scripts/container-check.sh` first.
+
+The Dependency Dashboard issue lists what is pending, and lets you start an
+update before its schedule.
+
 ## Releases
 A release publishes the three crates to crates.io and the container image to
 `ghcr.io/timeraider4u/busfactor-rs`. `.github/workflows/release.yml` does both

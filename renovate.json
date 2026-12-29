@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Dependency updates; see docs/contributing.md#dependency-updates",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Vienna",
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "3 days",
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "Merge minor and patch updates once the required checks pass",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "One pull request for all non-major Rust dependencies",
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Rust dependencies (non-major)"
+    },
+    {
+      "description": "CI does not build the image: run scripts/container-check.sh, then merge by hand",
+      "matchManagers": ["dockerfile"],
+      "automerge": false
+    }
+  ]
+}
