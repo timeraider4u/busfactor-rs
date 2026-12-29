@@ -42,3 +42,34 @@ output for this repository in both modes, and runs `serve-check.sh` against
 `serve` in the container, published on a free host port. It needs podman (or
 docker, with `BUSFACTOR_CONTAINER=docker`) and Firefox, and is not part of
 `check.sh`: run it when the `Containerfile`, `serve` or the git crate changes.
+
+## Releases
+A release publishes the three crates to crates.io and the container image to
+`ghcr.io/timeraider4u/busfactor-rs`. `.github/workflows/release.yml` does both
+when a tag `vX.Y.Z` is pushed; crates.io trusts that workflow (Trusted
+Publishing), so no token is stored anywhere.
+
+1. In a pull request, raise `version` in the root `Cargo.toml` and the
+   versions of `busfactor-rs-core` and `busfactor-rs-git` in the crates that
+   depend on them, then run `cargo check --workspace` to update `Cargo.lock`.
+   `check.sh` builds with the Rust of `rust-version` and rehearses the
+   publish.
+2. Merge it, then tag the merge commit on `main` and push the tag:
+   ```bash
+   git switch main && git pull
+   git tag -a vX.Y.Z -m "busfactor-rs X.Y.Z"
+   git push origin vX.Y.Z
+   ```
+3. The workflow checks that the tag names the workspace version and a commit
+   on `main`, then waits for approval: Actions → the Release run → Review
+   deployments → `release`. It publishes the crates, then runs
+   `container-check.sh` with docker and pushes the image as `X.Y.Z` and, for
+   the newest tag, `latest`.
+4. Create the GitHub release:
+   `gh release create vX.Y.Z --title "busfactor-rs X.Y.Z" --generate-notes`,
+   and add what the tool does and the install command to the notes.
+
+A version on crates.io can't be overwritten: a mistake needs a new version,
+and `cargo yank` keeps new projects off a broken one. If the image push
+fails, Actions → Release → Run workflow with the tag pushes the image again
+without touching crates.io.

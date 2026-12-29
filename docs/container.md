@@ -1,5 +1,13 @@
 # Running busfactor-rs in a container
 
+## The published image
+Every release is also an image on GitHub's registry, for x86_64 Linux:
+`ghcr.io/timeraider4u/busfactor-rs:0.1.0`, and `:latest` for the newest
+release. Use it in the commands below instead of building `busfactor-rs`:
+```bash
+podman run --rm -p 127.0.0.1:8080:8080 ghcr.io/timeraider4u/busfactor-rs:0.1.0
+```
+
 ## podman or docker
 The `Containerfile` builds an image with only the binary: no shell, no git,
 no credentials. It runs `serve` as user `nonroot` on port 8080 inside the
