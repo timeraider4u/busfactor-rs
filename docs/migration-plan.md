@@ -295,8 +295,8 @@ Each phase ends with something runnable; the old podman setup stays untouched as
     - [x] 0.1.0 published to crates.io by hand, tagged `v0.1.0` and released on GitHub (2026-12-29)
     - [x] `scripts/check.sh` also builds with the Rust of `rust-version` (1.88) and runs `cargo publish --workspace --dry-run`
     - [x] `.github/workflows/release.yml`: checks that the tag names the workspace version and a commit on `main`; publishes the crates through Trusted Publishing after approval in the `release` environment; runs `scripts/container-check.sh` with docker and pushes that image as `X.Y.Z` and, for the newest tag, `latest`. By hand, it pushes the image of an existing tag
-    - [ ] crates.io: GitHub as trusted publisher of each crate (repository `timeraider4u/busfactor-rs`, workflow `release.yml`, environment `release`)
-    - [ ] The image of `v0.1.0` pushed by hand through the workflow, and the ghcr.io package made public
+    - [x] crates.io: GitHub as trusted publisher of each crate (repository `timeraider4u/busfactor-rs`, workflow `release.yml`, environment `release`)
+    - [x] The image of `v0.1.0` pushed by hand through the workflow (2026-12-29), and the ghcr.io package public, with Actions access for this repository
     - [ ] Prebuilt binaries on the GitHub release (optional, not decided)
 
 ### v3 (optional)
