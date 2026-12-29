@@ -23,7 +23,7 @@ All decisions are settled. Comment on a row to reopen one.
 | D9 | Filters | none · excluded extensions and path globs · bot filter | Not in v1 or v2; optional for v3. | Settled |
 | D10 | References per run | one ref · several refs compared | v1.0 (legacy) reads all branches and tags as Gitana did; parity of the duplicates and `.references.json` needs it. Fixed mode (v1.1) analyzes one ref per run: `HEAD` by default, `--ref <name>` for another. Comparing several refs is optional for v3. | Settled |
 | D11 | Names | busfactor-ng · busfactor-rs | Repo renamed from busfactor-ng to busfactor-rs on 2026-12-27, before publishing to crates.io. Library crates: `busfactor-rs-core`, `busfactor-rs-git`. CLI crate, folder, binary and container image: `busfactor-rs`. Environment variables keep the `BUSFACTOR_*` prefix. | Settled |
-| D12 | Packaging | plain binary · .deb · container · GitHub Pages | Plain binary for v1, installed from crates.io with `cargo install busfactor-rs --locked`. A container image is optional, as the last v2 step; reopened on 2026-12-29: from 0.1.0 on, the release workflow pushes the image to `ghcr.io/timeraider4u/busfactor-rs` for every `v*` tag (M13). "Nothing is pushed to a registry" applied to the old podman setup on the `legacy` branch and tag. No GitHub Pages. | Settled |
+| D12 | Packaging | plain binary · .deb · container · GitHub Pages | Plain binary for v1, installed from crates.io with `cargo install busfactor-rs --locked`. A container image is optional, as the last v2 step; reopened on 2026-12-29: from 0.1.0 on, the release workflow pushes the image to `ghcr.io/timeraider4u/busfactor-rs` for every `v*` tag (M13). "Nothing is pushed to a registry" applied to the old podman setup on the `legacy` branch and tag. No prebuilt binaries on GitHub releases, no GitHub Pages. | Settled |
 | D13 | Configuration | `.env` · TOML · command line | A `.env` file (read with dotenvy), `BUSFACTOR_*` environment variables, command-line overrides. Precedence: command line, environment, `.env`, defaults. `--env-file <path>` picks another file. The old `.env.*` files are not supported. | Settled |
 | D14 | Report form | one self-contained file · folder with assets | One self-contained `.html` with data, JS and SVG embedded. It opens from disk; a page opened via `file://` cannot load separate data files. | Settled |
 | D15 | Charts | plain SVG · D3 v7 · d3-hierarchy only | Plain SVG, no chart library. | Settled |
@@ -297,7 +297,6 @@ Each phase ends with something runnable; the old podman setup stays untouched as
     - [x] `.github/workflows/release.yml`: checks that the tag names the workspace version and a commit on `main`; publishes the crates through Trusted Publishing after approval in the `release` environment; runs `scripts/container-check.sh` with docker and pushes that image as `X.Y.Z` and, for the newest tag, `latest`. By hand, it pushes the image of an existing tag
     - [x] crates.io: GitHub as trusted publisher of each crate (repository `timeraider4u/busfactor-rs`, workflow `release.yml`, environment `release`)
     - [x] The image of `v0.1.0` pushed by hand through the workflow (2026-12-29), and the ghcr.io package public, with Actions access for this repository
-    - [ ] Prebuilt binaries on the GitHub release (optional, not decided)
 
 ### v3 (optional)
 
