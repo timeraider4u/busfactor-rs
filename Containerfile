@@ -22,6 +22,10 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 
 # glibc and libgcc only, as the binary needs; runs as user nonroot (65532).
 FROM gcr.io/distroless/cc-debian13:nonroot
+# ghcr.io links the image to its repository through the source label.
+LABEL org.opencontainers.image.source="https://github.com/timeraider4u/busfactor-rs" \
+      org.opencontainers.image.description="busfactor-rs: bus factor analysis of git repositories" \
+      org.opencontainers.image.licenses="MIT"
 COPY --from=build /busfactor-rs /usr/local/bin/busfactor-rs
 # The container's own network: 0.0.0.0 there is reachable only through the
 # port the host publishes, such as -p 127.0.0.1:8080:8080.
