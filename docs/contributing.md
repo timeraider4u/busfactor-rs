@@ -101,6 +101,8 @@ Publishing), so no token is stored anywhere.
    and add what the tool does and the install command to the notes.
 
 A version on crates.io can't be overwritten: a mistake needs a new version,
-and `cargo yank` keeps new projects off a broken one. If the image push
-fails, Actions → Release → Run workflow with the tag pushes the image again
-without touching crates.io.
+and `cargo yank` keeps new projects off a broken one. If the release fails,
+re-run its failed jobs: the publish step skips the crates whose version is
+already on crates.io, so a re-run after a partial publish uploads only the
+rest. If only the image push fails, Actions → Release → Run workflow with the
+tag also pushes the image again without touching crates.io.

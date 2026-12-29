@@ -79,8 +79,34 @@ jobs:
       - uses: rust-lang/crates-io-auth-action@v1
         id: auth
 
+      # cargo refuses the whole workspace if one version is already on
+      # crates.io, so a re-run after a partial publish skips those crates
+      # and uploads only the rest; with all of them there, it does nothing.
       - name: Publish
-        run: cargo publish --workspace --locked
+        run: |
+          packages=$(cargo metadata --no-deps --format-version 1 --locked \
+                       | jq -r '.packages[] | "\(.name) \(.version)"')
+          exclude=()
+          while read -r name version; do
+            # The crate's file in the sparse index; all three names are
+            # longer than three characters and lowercase.
+            path=${name:0:2}/${name:2:2}/$name
+            status=$(curl -sS --retry 3 -o "$RUNNER_TEMP/index.txt" -w '%{http_code}' \
+                       "https://index.crates.io/$path")
+            case $status in
+              404) ;;
+              200) if jq -e --arg v "$version" 'select(.vers == $v)' "$RUNNER_TEMP/index.txt" > /dev/null; then
+                     echo "$name $version is already on crates.io, skipping it"
+                     exclude+=(--exclude "$name")
+                   fi ;;
+              *) echo "index.crates.io answered $status for $name"; exit 1 ;;
+            esac
+          done <<< "$packages"
+          if (( ${#exclude[@]} / 2 == $(wc -l <<< "$packages") )); then
+            echo "Every crate is already on crates.io"
+          else
+            cargo publish --workspace --locked "${exclude[@]}"
+          fi
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
