@@ -39,7 +39,8 @@ busfactor-rs export --history django.json.gz path/to/django.git
 `./scripts/container-check.sh` checks the [container image](./container.md):
 it builds it, compares what `analyze` writes in the container with the native
 output for this repository in both modes, and runs `serve-check.sh` against
-`serve` in the container, published on a free host port. It needs podman (or
+`serve` in the container, published on a free host port. It also checks that
+the image holds the licences and docs ([container](./container.md#licences)). It needs podman (or
 docker, with `BUSFACTOR_CONTAINER=docker`) and Firefox, and is not part of
 `check.sh`: run it when the `Containerfile`, `serve` or the git crate changes.
 
@@ -68,8 +69,10 @@ holds its rules:
   request, and `Cargo.lock` is refreshed in another.
 - Major updates wait for a review. An update that breaks the build fails the
   required check and stays open until someone fixes or closes it.
-- Container base image updates are never merged automatically: CI doesn't
-  build the image, so run `./scripts/container-check.sh` first.
+- Container base image updates, and those of the tools the `Containerfile`
+  installs (an `ARG` below a `# renovate:` comment, such as cargo-3pl's), are
+  never merged automatically: CI doesn't build the image, so run
+  `./scripts/container-check.sh` first.
 
 The Dependency Dashboard issue lists what is pending, and lets you start an
 update before its schedule.

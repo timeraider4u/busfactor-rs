@@ -1,7 +1,13 @@
 # Build context of the Containerfile (podman reads this file too): only what
-# cargo build needs. rust-toolchain.toml stays out: the Containerfile pins the
-# toolchain itself.
+# cargo build needs, and the licences and docs that the image ships.
+# rust-toolchain.toml stays out: the Containerfile pins the toolchain itself.
 *
 !Cargo.toml
 !Cargo.lock
 !crates/
+!README.md
+!LICENSE
+!NOTICE
+!docs/container.md
+!docs/options.md
+!docs/fixed-mode.md

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks the container image (Containerfile) against the native binary:
 #
-# 1. builds the image busfactor-rs;
+# 1. builds the image busfactor-rs, which must hold the licences and docs in
+#    /usr/share/doc/busfactor-rs;
 # 2. analyzes this repository in the container, in both modes, and compares
 #    every output file with what the native binary writes;
 # 3. runs scripts/serve-check.sh against serve in the container, published on
@@ -47,6 +48,25 @@ bin="$target/debug/busfactor-rs"
 mkdir -p "$target/tmp"
 work=$(realpath "$(mktemp -d "$target/tmp/container-check.XXXXXX")")
 trap 'rm -rf -- "${work:?}"' EXIT
+
+step "the image holds the licences and docs"
+cid=$("$engine" create "$image")
+"$engine" cp "$cid:/usr/share/doc/busfactor-rs" "$work/doc"
+"$engine" rm "$cid" > /dev/null
+for f in README.md LICENSE NOTICE container.md options.md fixed-mode.md \
+  THIRD-PARTY-LICENSES.txt rust/COPYRIGHT-library.html rust/licenses/MIT.txt; do
+  if [[ ! -s "$work/doc/$f" ]]; then
+    echo "container-check: /usr/share/doc/busfactor-rs/$f is missing or empty" >&2
+    exit 1
+  fi
+done
+# A dependency that the binary links must be listed with its licence text.
+if ! grep -q '^gix LICENSE-MIT$' "$work/doc/THIRD-PARTY-LICENSES.txt"; then
+  echo "container-check: THIRD-PARTY-LICENSES.txt lacks gix's licence" >&2
+  exit 1
+fi
+printf '%s crates in THIRD-PARTY-LICENSES.txt\n' \
+  "$(grep -cE '^[A-Za-z0-9_-]+ v[0-9][^ ]*$' "$work/doc/THIRD-PARTY-LICENSES.txt")"
 
 step "analyze in the container writes what the native binary writes"
 for mode in legacy fixed; do
