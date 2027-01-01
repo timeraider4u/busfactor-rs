@@ -108,9 +108,9 @@ in a pull request and merge it: steps 2 and 3 follow.
 Pull requests and tags made with a workflow's own `GITHUB_TOKEN` start no
 other workflow, so steps 1 and 2 act as the GitHub App *busfactor-rs
 release*, installed on this repository only with the permissions Contents
-and Pull requests (read and write). Its client ID is the Actions variable
-`RELEASE_APP_CLIENT_ID`, its private key the Actions secret
-`RELEASE_APP_PRIVATE_KEY`; neither expires. Should the key leak, generate a
+and Pull requests (read and write). Its client ID and private key are the Actions
+secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`; neither
+expires. Should the key leak, generate a
 new one in the App's settings, replace the secret and delete the old key.
 
 A version on crates.io can't be overwritten: a mistake needs a new version,
