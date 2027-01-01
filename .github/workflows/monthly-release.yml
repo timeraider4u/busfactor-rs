@@ -1,0 +1,77 @@
+# Once a month, if main has commits since the newest release tag: opens a
+# pull request that raises the patch version (scripts/bump-version.sh) and
+# lets GitHub merge it once CI passes. tag-release.yml then tags the merge,
+# and the tag starts release.yml. docs/contributing.md#releases describes it.
+#
+# Run it by hand (Actions → Monthly release → Run workflow) to release sooner.
+
+name: Monthly release
+
+on:
+  schedule:
+    - cron: '0 5 1 * *' # 05:00 UTC on the 1st of each month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: monthly-release
+
+jobs:
+  release-pr:
+    name: Release pull request
+    runs-on: ubuntu-24.04
+    steps:
+      # The release App's token, not GITHUB_TOKEN: GitHub starts no workflow
+      # for a pull request that GITHUB_TOKEN opens, so the Linux checks that
+      # main requires would never run.
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v*')
+          commits=$(git log --reverse --format='- %s' "$last..HEAD")
+          if [[ -z "$commits" ]]; then
+            echo "No commits on main since $last: nothing to release"
+            exit 0
+          fi
+          version=$(scripts/bump-version.sh)
+          branch="release-$version"
+          if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[]')" ]]; then
+            echo "The pull request of $branch is still open"
+            exit 0
+          fi
+
+          user="${APP_SLUG}[bot]"
+          id=$(gh api "/users/$user" --jq .id)
+          git config user.name "$user"
+          git config user.email "$id+$user@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -qam "Release $version"
+          git push --force origin "$branch"
+
+          {
+            echo "The monthly release: raises the version to $version (\`scripts/bump-version.sh\`). Once merged, \`tag-release.yml\` tags it \`v$version\` and \`release.yml\` publishes the crates, the image and the GitHub release."
+            echo
+            echo "Commits since $last:"
+            echo
+            echo "$commits"
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$branch" --title "Release $version" \
+            --body-file "$RUNNER_TEMP/body.md"
+          gh pr merge "$branch" --auto --squash

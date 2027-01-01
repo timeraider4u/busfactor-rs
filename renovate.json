@@ -22,11 +22,6 @@
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "Rust dependencies (non-major)"
-    },
-    {
-      "description": "CI does not build the image: run scripts/container-check.sh, then merge by hand",
-      "matchManagers": ["dockerfile", "custom.regex"],
-      "automerge": false
     }
   ],
   "customManagers": [

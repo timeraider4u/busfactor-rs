@@ -40,6 +40,14 @@ jobs:
       - name: Run all checks
         run: scripts/check.sh
 
+      # The image, as release.yml builds and checks it before pushing: part of
+      # the required Linux checks, so that Renovate merges base image updates
+      # only when the image still works.
+      - name: Check the container image
+        run: scripts/container-check.sh
+        env:
+          BUSFACTOR_CONTAINER: docker
+
   coverage:
     name: Coverage
     runs-on: ubuntu-24.04
