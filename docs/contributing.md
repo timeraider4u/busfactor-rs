@@ -1,18 +1,22 @@
 # Contributing
 
 [Build](./building.md) first. `main` takes changes only by pull request, once
-the "Linux checks" job passed.
+CI's jobs "Linux checks", "Rust-version and packaging" and "Container image"
+passed.
 
 ## Checks
 ```bash
-./scripts/check.sh             # fmt, clippy, tests, wasm32 build of the core, serve in Firefox
+./scripts/check.sh             # fmt, clippy, tests, wasm32 build of the core, package-check.sh, serve in Firefox
+./scripts/package-check.sh     # build with the Rust of rust-version, publish rehearsal
 ```
 
 Run `./scripts/check.sh` before every commit; it also needs
 [cargo-deny](https://github.com/EmbarkStudios/cargo-deny)
 (`cargo install --locked cargo-deny`, rules in `deny.toml`). GitHub CI runs
-the same script on every pull request and push to `main`, plus a coverage job
-that reports to Codecov. New checks go into `check.sh`, not into the workflow.
+the same scripts on every pull request and push to `main`, as parallel jobs:
+`check.sh` without `package-check.sh`, `package-check.sh`, and
+[`container-check.sh`](#the-container-image), plus a coverage job that
+reports to Codecov. New checks go into these scripts, not into the workflow.
 
 ### Parity baselines
 The parity tests also compare against the git-ignored baselines in
@@ -43,7 +47,7 @@ output for this repository in both modes, and runs `serve-check.sh` against
 the image holds the licences and docs ([container](./container.md#licences)). It needs podman (or
 docker, with `BUSFACTOR_CONTAINER=docker`) and Firefox, and is not part of
 `check.sh`: run it when the `Containerfile`, `serve` or the git crate changes.
-CI runs it after `check.sh`, with docker, in the required "Linux checks".
+CI runs it with docker as the job "Container image".
 
 ### What crates.io shows
 Each crate's package holds only its own folder, so:
@@ -65,7 +69,7 @@ mornings (Vienna time), for releases at least 3 days old. `renovate.json`
 holds its rules:
 
 - Minor and patch updates are merged by GitHub's auto-merge once the
-  required "Linux checks" job passes, so `check.sh` (build with the Rust of
+  required checks pass, so `check.sh` (build with the Rust of
   `rust-version` included) and `container-check.sh` decide. Non-major Rust updates come as one pull
   request, and `Cargo.lock` is refreshed in another.
 - Major updates wait for a review. An update that breaks the build fails the
@@ -87,7 +91,7 @@ A release publishes the three crates to crates.io, the container image to
    versions with which the crates depend on each other, the image tag in
    [container](./container.md) and `Cargo.lock`) and opens a pull request
    "Release X.Y.Z" listing those commits, with auto-merge on. GitHub merges it
-   once the Linux checks pass; a failing one stays open until someone fixes
+   once the required checks pass; a failing one stays open until someone fixes
    or closes it. To release sooner: Actions → Monthly release → Run workflow.
 2. `.github/workflows/tag-release.yml` tags a commit on `main` that raises the
    version to one without a tag, and pushes the tag `vX.Y.Z`.

@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       # The release App's token, not GITHUB_TOKEN: GitHub starts no workflow
-      # for a pull request that GITHUB_TOKEN opens, so the Linux checks that
-      # main requires would never run.
+      # for a pull request that GITHUB_TOKEN opens, so the checks that main
+      # requires would never run.
       - uses: actions/create-github-app-token@v3
         id: app
         with:

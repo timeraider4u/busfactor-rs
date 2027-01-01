@@ -37,12 +37,49 @@ jobs:
           tool: cargo-deny
 
       # Firefox comes with the runner image: the last step uses it headless.
+      # The package checks run in the job packaging, next to this one.
       - name: Run all checks
         run: scripts/check.sh
+        env:
+          BUSFACTOR_SKIP_PACKAGE_CHECK: 1
 
-      # The image, as release.yml builds and checks it before pushing: part of
-      # the required Linux checks, so that Renovate merges base image updates
-      # only when the image still works.
+  # What crates.io gets: builds with the Rust of rust-version, and the publish
+  # rehearsal. Neither shares a build with the checks above.
+  packaging:
+    name: Rust-version and packaging
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - name: Check the packages
+        run: scripts/package-check.sh
+
+  # The image, as release.yml builds and checks it before pushing. main
+  # requires this check too, so that Renovate merges base image and tool
+  # updates only when the image still works.
+  container:
+    name: Container image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The check analyzes this repository's own history.
+          fetch-depth: 0
+
+      # Legacy mode analyzes the ref of origin/HEAD or HEAD (a pull request
+      # checks out a detached merge commit).
+      - name: Set up the repository as git clone leaves it
+        run: |
+          git switch -C ci
+          git remote set-head origin main
+
+      - name: Install Rust
+        run: rustup toolchain install
+
+      # Firefox comes with the runner image, for serve-check.sh.
       - name: Check the container image
         run: scripts/container-check.sh
         env:
