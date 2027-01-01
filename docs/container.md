@@ -9,7 +9,8 @@ podman run --rm -p 127.0.0.1:8080:8080 ghcr.io/timeraider4u/busfactor-rs:0.1.0
 ```
 
 ## podman or docker
-The `Containerfile` builds an image with only the binary: no shell, no git,
+The `Containerfile` builds an image with only the binary and its
+[licences](#licences): no shell, no git,
 no credentials. It runs `serve` as user `nonroot` on port 8080 inside the
 container (`BUSFACTOR_LISTEN=0.0.0.0`, `BUSFACTOR_PORT=8080`,
 `BUSFACTOR_NO_OPEN=true`) and stops on Ctrl+C or `podman stop`. It sees
@@ -78,5 +79,28 @@ setup's `REPO_URL`, `BRANCH_NAME` and `CLONE_DEPTH` did. Listen address, port
 and clones folder inside the container are fixed by `compose.yaml`. Since
 `busfactor-rs` also reads `./.env`, the same file sets native runs in this
 folder.
+
+## Licences
+The image holds busfactor-rs's own `LICENSE`, `NOTICE`, `README.md` and the
+docs on running it (this page, [options](./options.md) and
+[fixed mode](./fixed-mode.md)) in `/usr/share/doc/busfactor-rs/`, next to
+the base image's `/usr/share/doc/<package>/copyright` of glibc and libgcc.
+The licences of what the binary links are there too:
+
+- `THIRD-PARTY-LICENSES.txt`: every dependency's licence and notice files as
+  its crate on crates.io ships them, one after the other, written by
+  [cargo-3pl](https://github.com/ankane/cargo-3pl) when the image is built.
+  It starts with a summary of each crate's declared licence. It also lists
+  some crates that only the tests use; crates that ship no licence file
+  appear in the summary only.
+- `rust/`: the Rust standard library's `COPYRIGHT-library.html` and the
+  licence texts it names, from the toolchain that built the binary.
+
+The image has no shell, so copy them out to read them:
+```bash
+id=$(podman create busfactor-rs)
+podman cp "$id:/usr/share/doc/busfactor-rs" ./busfactor-rs-doc
+podman rm "$id"
+```
 
 `./scripts/container-check.sh` checks the image ([contributing](./contributing.md#the-container-image)).
