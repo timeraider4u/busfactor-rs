@@ -1,0 +1,49 @@
+# Tags a commit on main that raises the workspace version to one without a
+# tag, such as the merged pull request of monthly-release.yml or one raised
+# by hand; the tag vX.Y.Z starts release.yml. docs/contributing.md#releases
+# describes the release.
+
+name: Tag release
+
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    name: Tag the version
+    runs-on: ubuntu-24.04
+    steps:
+      # The release App's token, not GITHUB_TOKEN: GitHub starts no workflow
+      # for a tag that GITHUB_TOKEN pushes, so release.yml would not run.
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+
+      - name: Tag and push
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already tagged"
+            exit 0
+          fi
+          user="${APP_SLUG}[bot]"
+          id=$(gh api "/users/$user" --jq .id)
+          git config user.name "$user"
+          git config user.email "$id+$user@users.noreply.github.com"
+          git tag -a "v$version" -m "busfactor-rs $version"
+          git push origin "v$version"

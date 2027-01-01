@@ -8,9 +8,10 @@
 # reported at the end. BUSFACTOR_REQUIRE_BASELINES=1 makes them fail instead.
 #
 # busfactor-rs-core is also built for wasm32-unknown-unknown, which keeps it
-# free of native dependencies. The workspace is also checked with the Rust of
-# rust-version (installed with rustup when missing), and packaged as
-# `cargo publish --dry-run` would upload it. The last step opens the page of
+# free of native dependencies. scripts/package-check.sh checks the workspace
+# with the Rust of rust-version and packages it as `cargo publish --dry-run`
+# would upload it (BUSFACTOR_SKIP_PACKAGE_CHECK=1 skips that, as CI does,
+# which runs it as a job of its own). The last step opens the page of
 # `serve` in headless Firefox and compares what it shows with `compute`:
 # pytest at depth 500 (this repository when the pytest mirror of
 # scripts/baseline-repos.sh is missing), loaded once as a history file and
@@ -43,16 +44,11 @@ cargo test --workspace --locked
 step "wasm32 build of busfactor-rs-core"
 cargo build -p busfactor-rs-core --target wasm32-unknown-unknown --locked
 
-# rust-version in Cargo.toml is what crates.io tells users; stable is what
-# everything else here builds with. Its own target folder keeps the two
-# toolchains from rebuilding each other's artifacts.
-msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)
-step "build with Rust $msrv (rust-version)"
-rustup toolchain install "$msrv" --profile minimal --no-self-update >/dev/null
-RUSTFLAGS="" CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}/msrv" \
-  cargo "+$msrv" check --workspace --all-targets --locked
-step "publish rehearsal (nothing is uploaded)"
-cargo publish --workspace --dry-run --locked
+# The build with the Rust of rust-version and the publish rehearsal; CI runs
+# them as a job of their own and sets BUSFACTOR_SKIP_PACKAGE_CHECK=1 here.
+if [[ "${BUSFACTOR_SKIP_PACKAGE_CHECK:-}" != 1 ]]; then
+  scripts/package-check.sh
+fi
 
 step "the page of serve shows the native numbers"
 target="${CARGO_TARGET_DIR:-target}"

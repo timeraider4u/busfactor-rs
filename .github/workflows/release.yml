@@ -1,6 +1,8 @@
 # Publishes a release when a tag vX.Y.Z is pushed: the three crates to
 # crates.io (Trusted Publishing, no stored token), then the container image to
-# ghcr.io. docs/contributing.md#releases describes the whole release.
+# ghcr.io, and last the GitHub release. tag-release.yml pushes the tag when a
+# commit on main raises the version. docs/contributing.md#releases describes
+# the whole release.
 #
 # Run it by hand (Actions → Release → Run workflow) with an existing tag to
 # build and push only that tag's container image, such as v0.1.0, whose crates
@@ -61,7 +63,8 @@ jobs:
     needs: verify
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
-    # Waits for approval in the repository's Settings → Environments → release.
+    # crates.io trusts this workflow in the environment release, which takes
+    # only v* tags (Settings → Environments → release).
     environment: release
     permissions:
       contents: read
@@ -164,3 +167,44 @@ jobs:
             docker tag busfactor-rs "$IMAGE:latest"
             docker push "$IMAGE:latest"
           fi
+
+  github-release:
+    name: GitHub release
+    needs: [verify, image]
+    # Not by hand: that run pushes the image of a tag that has its release.
+    if: >-
+      !cancelled() && github.event_name == 'push' &&
+      needs.image.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG already has a GitHub release"
+            exit 0
+          fi
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          busfactor-rs is a Rust rewrite of the [Bus Factor Analyzer](https://github.com/SOM-Research/busfactor): it measures how knowledge is spread over a git repository's developers, per file, directory and extension, and writes the old tool's JSON files plus a self-contained \`report.html\`; \`serve\` shows the report live in the browser.
+
+          ## Install
+
+          \`\`\`bash
+          cargo install busfactor-rs --locked
+          \`\`\`
+
+          Crate page: https://crates.io/crates/busfactor-rs/$VERSION
+
+          Or run the container image (x86_64 Linux):
+
+          \`\`\`bash
+          podman run --rm -p 127.0.0.1:8080:8080 $IMAGE:$VERSION
+          \`\`\`
+          EOF
+          gh release create "$TAG" --verify-tag --title "busfactor-rs $VERSION" \
+            --generate-notes --notes-file "$RUNNER_TEMP/notes.md"
