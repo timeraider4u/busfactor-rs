@@ -288,7 +288,7 @@ Each phase ends with something runnable; the old podman setup stays untouched as
     - [x] serve --clones DIR (BUSFACTOR_CLONES): each URL is cloned into DIR/<URL without scheme and credentials>[@ref][+depthN]/<repo>, via a .partial- folder, and a later server reads that clone instead of cloning; Read again clones it anew. The page says when a kept clone was read. Without --clones, URLs still go to a temporary directory
     - [x] README: Run it with compose, as an alternative to the podman commands; --clones in the Options table
 
-- [ ] **M13 Releases**
+- [x] **M13 Releases**
 
     Done when a pushed tag `vX.Y.Z` publishes the three crates to crates.io without a stored token and pushes the checked container image to ghcr.io, and 0.1.0's image is on ghcr.io.
 
@@ -297,6 +297,7 @@ Each phase ends with something runnable; the old podman setup stays untouched as
     - [x] `.github/workflows/release.yml`: checks that the tag names the workspace version and a commit on `main`; publishes the crates through Trusted Publishing after approval in the `release` environment; runs `scripts/container-check.sh` with docker and pushes that image as `X.Y.Z` and, for the newest tag, `latest`. By hand, it pushes the image of an existing tag
     - [x] crates.io: GitHub as trusted publisher of each crate (repository `timeraider4u/busfactor-rs`, workflow `release.yml`, environment `release`)
     - [x] The image of `v0.1.0` pushed by hand through the workflow (2026-12-29), and the ghcr.io package public, with Actions access for this repository
+    - [x] 0.1.1 released through the workflow (2027-01-01): the tag `v0.1.1` published the three crates through Trusted Publishing and pushed the checked image, which ships its licences in `/usr/share/doc/busfactor-rs`, as `0.1.1` and `latest`
 
 ### v3 (optional)
 
