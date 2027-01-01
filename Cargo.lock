@@ -241,7 +241,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
 name = "busfactor-rs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -264,7 +264,7 @@ dependencies = [
 
 [[package]]
 name = "busfactor-rs-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "gix-actor",
  "gix-mailmap",
@@ -276,7 +276,7 @@ dependencies = [
 
 [[package]]
 name = "busfactor-rs-git"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "busfactor-rs-core",
  "gix",
