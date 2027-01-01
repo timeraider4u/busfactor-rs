@@ -17,8 +17,8 @@ path = "src/main.rs"
 [dependencies]
 anyhow = "1.0.105"
 axum = { version = "0.8.9", default-features = false, features = ["tokio", "http1"] }
-busfactor-rs-core = { version = "0.1.1", path = "../busfactor-rs-core" }
-busfactor-rs-git = { version = "0.1.1", path = "../busfactor-rs-git" }
+busfactor-rs-core = { version = "0.1.2", path = "../busfactor-rs-core" }
+busfactor-rs-git = { version = "0.1.2", path = "../busfactor-rs-git" }
 clap = { version = "4", features = ["derive", "env"] }
 dotenvy = "0.15.7"
 flate2 = "1.1.11"
